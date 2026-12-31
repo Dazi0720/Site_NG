@@ -1,0 +1,395 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #f8fafc;
+  background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.quest-container {
+  position: relative;
+  z-index: 1;
+  max-width: 540px;
+  width: 100%;
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 999px;
+}
+
+h1 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  color: #ffffff;
+}
+
+.intro {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin-bottom: 28px;
+}
+
+.riddle-card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.riddle-card h2 {
+  font-size: 1.2rem;
+  color: #fbbf24;
+  margin-bottom: 14px;
+}
+
+.riddle-text {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  margin-bottom: 24px;
+  color: #f1f5f9;
+}
+
+#password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#password-input {
+  padding: 14px 16px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  outline: none;
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#password-input:focus {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+}
+
+button[type="submit"] {
+  padding: 14px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #0f172a;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  transition: transform 0.15s, filter 0.2s;
+}
+
+button[type="submit"]:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.error-msg {
+  min-height: 22px;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  color: #f87171;
+}
+
+/* Анимация встряхивания при неверном пароле */
+.shake {
+  animation: shake 0.35s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.hint-btn {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hint-text {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #fde68a;
+}
+
+.hidden {
+  display: none;
+}
+.collected-key-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 10px 18px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px dashed rgba(251, 191, 36, 0.45);
+  border-radius: 12px;
+}
+
+.collected-label {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.collected-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fde047;
+}
+.input-ghost-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.input-ghost-wrap #password-input {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.75);
+}
+
+/* Если подсказка активна — делаем фон поля прозрачным, чтобы просвечивал ghost-hint */
+.input-ghost-wrap.has-ghost #password-input {
+  background: transparent;
+}
+
+.ghost-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  font-size: 1rem;
+  color: rgba(253, 224, 71, 0.28); /* полупрозрачный текст подсказки */
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.input-ghost-wrap.has-ghost .ghost-hint {
+  opacity: 1;
+}
+.hint-puzzle {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+}
+
+.hint-toggle-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.08);
+  color: #fde68a;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.hint-toggle-btn:hover {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: #fbbf24;
+}
+
+.hint-puzzle-panel {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hint-puzzle-question {
+  font-size: 0.95rem;
+  color: #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.hint-puzzle-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.hint-puzzle-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(2, 6, 23, 0.7);
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.hint-puzzle-input:focus {
+  border-color: #fbbf24;
+}
+
+.hint-check-btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #fbbf24;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint-puzzle-error {
+  min-height: 18px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #f87171;
+}
+
+.hint-revealed {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #dcfce7;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.hint-photo-wrap {
+  margin-top: 12px;
+}
+
+.hint-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fde68a;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.hint-photo-btn:hover {
+  transform: translateY(-1px);
+  border-color: #fbbf24;
+}
+
+.hint-photo-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Лайтбокс для детального просмотра фото-подсказки */
+.hint-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 6, 15, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.hint-lightbox.hidden {
+  display: none;
+}
+
+.hint-lightbox-card {
+  position: relative;
+  max-width: 760px;
+  width: 100%;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(30, 41, 59, 0.96);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.hint-lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.hint-lightbox-close:hover {
+  background: #ef4444;
+}
+
+.hint-lightbox-img {
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 12px;
+  object-fit: contain;
+  display: block;
+  margin: 8px auto 0;
+}
+
+.hint-lightbox-caption {
+  margin-top: 12px;
+  color: #fde68a;
+  font-size: 0.96rem;
+}

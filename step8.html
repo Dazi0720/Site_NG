@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний квест — Финальный ключ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="quest-container">
+    <div class="badge">Этап 8 • Финальный ключ</div>
+    <h1>Все буквы собраны!</h1>
+
+    <section class="riddle-card">
+      <h2>Загадка №8</h2>
+      <p id="riddle-text" class="riddle-text">
+        Ты уже знаешь ответ
+      </p>
+
+      <form id="password-form" autocomplete="off">
+        <div class="input-ghost-wrap">
+          <span id="ghost-hint" class="ghost-hint" aria-hidden="true"></span>
+          <input
+            type="text"
+            id="password-input"
+            aria-label="Ответ-пароль"
+            required
+          />
+        </div>
+        <button type="submit">Открыть финал</button>
+      </form>
+
+      <p id="error-msg" class="error-msg" aria-live="polite"></p>
+
+      <div class="hint-puzzle" data-step="8">
+        <button type="button" class="hint-toggle-btn">Открыть головоломку для подсказки</button>
+        <div class="hint-puzzle-panel hidden">
+          <p class="hint-puzzle-question"></p>
+          <div class="hint-puzzle-controls">
+            <input
+              type="text"
+              class="hint-puzzle-input"
+              placeholder="Ответ на головоломку..."
+              autocomplete="off"
+            />
+            <button type="button" class="hint-check-btn">Проверить</button>
+          </div>
+          <p class="hint-puzzle-error" aria-live="polite"></p>
+        </div>
+        <div class="hint-revealed hidden">
+          <strong>Подсказка:</strong> <span class="hint-revealed-text"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="snow.js"></script>
+  <script src="hints.js"></script>
+  <script src="step8.js"></script>
+</body>
+</html>

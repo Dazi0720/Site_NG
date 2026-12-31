@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым Годом! — Финал квеста</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d16 75%, #04060b 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #heart-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #heart-scene:active {
+      cursor: grabbing;
+    }
+
+    #pins-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .memory-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      border: 2px solid #fbbf24;
+      background: rgba(15, 23, 42, 0.88);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(251, 191, 36, 0.45);
+      overflow: hidden;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, opacity 0.25s ease, border-color 0.2s ease;
+    }
+
+    .memory-pin:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      border-color: #ffffff;
+      z-index: 10;
+    }
+
+    .memory-pin img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .memory-pin.no-thumb::before {
+      content: attr(data-label);
+      padding: 4px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .memory-pin .video-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fde047;
+      font-size: 20px;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+      width: 90%;
+      max-width: 620px;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.3rem);
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(244, 63, 94, 0.55);
+      margin-bottom: 6px;
+    }
+
+    .top-header p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .bottom-controls {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: max-content;
+      max-width: 94vw;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      padding: 10px 16px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: #fbbf24;
+    }
+
+    .ctrl-btn.go-btn,
+    .ctrl-btn.go-btn:hover {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border-color: #fde047;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(4, 6, 15, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      max-width: 780px;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #ef4444;
+    }
+
+    .modal-media-wrap {
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      max-height: 68vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-media-wrap img,
+    .modal-media-wrap video {
+      max-width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-caption {
+      margin-top: 14px;
+      font-size: 1.05rem;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <div id="heart-scene"></div>
+  <div id="pins-layer"></div>
+
+  <header class="top-header">
+    <h1>С Новым Годом, Вредина! ✨</h1>
+    <p>Покрути сердце мышкой или пальцем и нажми на любую карточку, чтобы открыть воспоминание</p>
+  </header>
+
+  <div class="bottom-controls">
+    <button type="button" id="toggle-spin" class="ctrl-btn">Пауза вращения</button>
+    <button type="button" id="reset-view" class="ctrl-btn">В центр</button>
+    <button type="button" id="go-newyear" class="ctrl-btn go-btn">Отправиться в Новый год 🎄</button>
+  </div>
+
+  <div id="media-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Закрыть">&times;</button>
+      <div id="modal-media-wrap" class="modal-media-wrap"></div>
+      <p id="modal-caption" class="modal-caption"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // final.html?preview открывает страницу без прохождения квеста (для проверки)
+    const isPreview = new URLSearchParams(location.search).has("preview");
+    if (!isPreview && sessionStorage.getItem("step8_passed") !== "true") {
+      window.location.href = "index.html";
+    }
+
+    const MEMORIES = [
+      {
+        type: "image",
+        src: "photo_1_2026-09-04_19-03-53.jpg",
+        caption: "Наше воспоминание ✨",
+        dir: [-0.6, 0.35, 0.7]
+      },
+      {
+        type: "image",
+        src: "photo_13_2026-12-31_20-26-47.jpg",
+        caption: "Момент, который хочется пересматривать снова и снова ❤️",
+        dir: [0.6, 0.35, 0.7]
+      },
+      {
+        type: "video",
+        src: "video_2026-12-25_14-27-57.mp4",
+        poster: "media/video1_preview.jpg",
+        caption: "Небольшое видео-воспоминание 🎬",
+        dir: [0.0, -0.55, 0.83]
+      },
+      {
+        type: "image",
+        src: "photo_12_2026-12-31_20-26-47.jpg",
+        caption: "Секретное фото на обратной стороне сердца ❄️",
+        dir: [-0.6, 0.3, -0.74]
+      },
+      {
+        type: "video",
+        src: "video_2026-12-31_20-26-47 (2).mp4",
+        poster: "video_2026-12-31_20-26-47.mp4",
+        caption: "Новогоднее поздравление специально для тебя 🎄",
+        dir: [0.6, -0.15, -0.79]
+      }
+    ];
+
+    const snowCanvas = document.getElementById("snow-canvas");
+    const sCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+
+    for (let i = 0; i < 120; i++) {
+      flakes.push({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.5 + 1,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      sCtx.beginPath();
+      for (const f of flakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    const container = document.getElementById("heart-scene");
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    // На узком экране (телефон) отодвигаем камеру, чтобы сердце помещалось целиком
+    function fitCamera() {
+      camera.position.set(0, 0, Math.max(5.4, 3.7 / camera.aspect));
+    }
+    fitCamera();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff4f6, 0x3b0712, 0.9);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff7f8, 1.08);
+    keyLight.position.set(2.8, 3.6, 5.4);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xff8fa3, 0.38);
+    fillLight.position.set(-3.8, 0.4, 3.4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xff4d6d, 0.68);
+    rimLight.position.set(-1.5, -2.5, -4.5);
+    scene.add(rimLight);
+
+    // Классическая неявная поверхность сердца (Таубин):
+    // (x² + 9/4·z² + y² − 1)³ − x²·y³ − 9/80·z²·y³ = 0   (y — вверх, z — к зрителю)
+    function heartF(x, y, z) {
+      const a = x * x + 2.25 * z * z + y * y - 1;
+      return a * a * a - x * x * y * y * y - 0.1125 * z * z * y * y * y;
+    }
+
+    // Расстояние от центра до поверхности в направлении dir (деление пополам)
+    function heartRadius(dir) {
+      let lo = 0, hi = 2;
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (heartF(dir.x * mid, dir.y * mid, dir.z * mid) < 0) lo = mid;
+        else hi = mid;
+      }
+      return lo;
+    }
+
+    // Точная нормаль: градиент той же поверхности, записанной как
+    // x² + 9/4·z² + y² − 1 − y·∛(x² + 9/80·z²) = 0 (в этой форме нет шва при y = 0)
+    function heartNormal(p) {
+      const { x, y, z } = p;
+      const k = Math.cbrt(x * x + 0.1125 * z * z);
+      // Ложбинка сверху и кончик снизу
+      if (k < 1e-4) return new THREE.Vector3(0, Math.sign(y), 0);
+      const m = y / (3 * k * k);
+      return new THREE.Vector3(
+        2 * x - m * 2 * x,
+        2 * y - k,
+        4.5 * z - m * 0.225 * z
+      ).normalize();
+    }
+
+    // Берём сферу и "натягиваем" каждую её вершину на поверхность сердца
+    function createHeartGeometry() {
+      const geo = new THREE.SphereGeometry(1, 160, 120);
+      const pos = geo.attributes.position;
+      const nor = geo.attributes.normal;
+      const v = new THREE.Vector3();
+
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).normalize();
+        v.multiplyScalar(heartRadius(v));
+        pos.setXYZ(i, v.x, v.y, v.z);
+        const n = heartNormal(v);
+        nor.setXYZ(i, n.x, n.y, n.z);
+      }
+      return geo;
+    }
+
+    const heartGeo = createHeartGeometry();
+
+    const heartMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe61c28,
+      emissive: 0x260207,
+      emissiveIntensity: 0.08,
+      roughness: 0.42,
+      metalness: 0.02,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.42
+    });
+
+    const DEFAULT_ROTATION = [0.0, 0.0, 0.0];
+
+    const heartGroup = new THREE.Group();
+    const heartMesh = new THREE.Mesh(heartGeo, heartMat);
+    heartGroup.rotation.set(DEFAULT_ROTATION[0], DEFAULT_ROTATION[1], DEFAULT_ROTATION[2]);
+    heartGroup.add(heartMesh);
+    scene.add(heartGroup);
+
+    const pinsLayer = document.getElementById("pins-layer");
+    const pinObjects = [];
+
+    MEMORIES.forEach((item, idx) => {
+      const anchor = new THREE.Object3D();
+      const dir = new THREE.Vector3(...item.dir).normalize();
+      const surface = dir.clone().multiplyScalar(heartRadius(dir));
+      const normal = heartNormal(surface);
+      anchor.position.copy(surface).addScaledVector(normal, 0.08);
+      heartGroup.add(anchor);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "memory-pin no-thumb";
+      btn.dataset.label = item.type === "video" ? `Видео ${idx + 1}` : `Фото ${idx + 1}`;
+      btn.title = item.caption;
+
+      const thumbSrc = item.type === "video" ? (item.poster || "") : item.src;
+      if (thumbSrc) {
+        const thumb = document.createElement("img");
+        thumb.src = thumbSrc;
+        thumb.alt = item.caption;
+        thumb.addEventListener("load", () => btn.classList.remove("no-thumb"));
+        thumb.addEventListener("error", () => thumb.remove());
+        btn.appendChild(thumb);
+      }
+
+      if (item.type === "video") {
+        const badge = document.createElement("span");
+        badge.className = "video-badge";
+        badge.textContent = "▶";
+        btn.appendChild(badge);
+      }
+
+      btn.addEventListener("click", () => openModal(item));
+      pinsLayer.appendChild(btn);
+
+      pinObjects.push({ anchor, normal, el: btn });
+    });
+
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let velocityX = 0;
+    let velocityY = 0;
+    let autoSpin = true;
+
+    function tilt(delta) {
+      heartGroup.rotation.x = THREE.MathUtils.clamp(heartGroup.rotation.x + delta, -0.9, 0.9);
+    }
+
+    container.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      velocityY = dx * 0.008;
+      velocityX = dy * 0.008;
+      heartGroup.rotation.y += velocityY;
+      tilt(velocityX);
+    });
+
+    function stopDrag() {
+      isDragging = false;
+    }
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("pointercancel", stopDrag);
+
+    const spinBtn = document.getElementById("toggle-spin");
+    spinBtn.addEventListener("click", () => {
+      autoSpin = !autoSpin;
+      spinBtn.textContent = autoSpin ? "Пауза вращения" : "Вращать";
+    });
+
+    document.getElementById("reset-view").addEventListener("click", () => {
+      heartGroup.rotation.set(DEFAULT_ROTATION[0], DEFAULT_ROTATION[1], DEFAULT_ROTATION[2]);
+      velocityX = 0;
+      velocityY = 0;
+    });
+
+    document.getElementById("go-newyear").addEventListener("click", () => {
+      window.location.href = "newyear.html" + (isPreview ? "?preview" : "");
+    });
+
+    const modal = document.getElementById("media-modal");
+    const mediaWrap = document.getElementById("modal-media-wrap");
+    const modalCaption = document.getElementById("modal-caption");
+
+    function openModal(item) {
+      mediaWrap.innerHTML = "";
+      if (item.type === "video") {
+        const video = document.createElement("video");
+        video.src = item.src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        mediaWrap.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.caption;
+        mediaWrap.appendChild(img);
+      }
+      modalCaption.textContent = item.caption;
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      mediaWrap.innerHTML = "";
+    }
+
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    const tempVec = new THREE.Vector3();
+    const viewDir = new THREE.Vector3();
+    const worldNormal = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (!isDragging) {
+        heartGroup.rotation.y += velocityY;
+        tilt(velocityX);
+        velocityX *= 0.94;
+        velocityY *= 0.94;
+
+        if (autoSpin) {
+          heartGroup.rotation.y += 0.006;
+        }
+      }
+
+      const scale = 1 + Math.sin(Date.now() * 0.003) * 0.025;
+      heartGroup.scale.set(scale, scale, scale);
+
+      heartGroup.updateMatrixWorld();
+
+      for (const pin of pinObjects) {
+        pin.anchor.getWorldPosition(tempVec);
+        // Карточка видна, если поверхность под ней смотрит на камеру
+        viewDir.copy(camera.position).sub(tempVec).normalize();
+        worldNormal.copy(pin.normal).applyQuaternion(heartGroup.quaternion);
+        const isBehind = worldNormal.dot(viewDir) < 0.1;
+        tempVec.project(camera);
+
+        const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+
+        pin.el.style.left = `${x}px`;
+        pin.el.style.top = `${y}px`;
+        pin.el.style.opacity = isBehind ? "0" : "1";
+        pin.el.style.pointerEvents = isBehind ? "none" : "auto";
+        pin.el.style.zIndex = isBehind ? "1" : "5";
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      fitCamera();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым Годом!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d16 75%, #04060b 100%);
+    }
+    #snow-canvas { position: fixed; inset: 0; pointer-events: none; }
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .screen.active { display: flex; }
+    button {
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 30px;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+    }
+    #video-screen { background: #000; padding: 0; }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    #skip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 8px 16px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    #credits-screen { display: none; overflow: hidden; padding: 0 20px; }
+    #credits-screen.active { display: block; }
+    #credits {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      padding: 0 20px;
+    }
+    #credits.roll { animation: roll 30s linear forwards; }
+    @keyframes roll { to { transform: translateY(calc(-100% - 100vh)); } }
+    #credits h2 { font-size: 1rem; font-weight: 400; color: #94a3b8; margin-top: 56px; }
+    #credits p { font-size: 1.5rem; margin-top: 8px; }
+    #ending {
+      max-width: 640px;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      line-height: 1.45;
+      color: #fde68a;
+      text-shadow: 0 4px 24px rgba(244, 63, 94, 0.6);
+      animation: appear 3s ease both;
+    }
+    @keyframes appear { from { opacity: 0; } }
+
+    /* Плавный запуск ролика */
+    #start-screen { transition: opacity 0.6s ease, transform 0.6s ease; }
+    #start-screen.leaving { opacity: 0; transform: scale(1.1); pointer-events: none; }
+    #video-screen.active { animation: iris 1.8s cubic-bezier(0.65, 0, 0.35, 1) both; }
+    #video-screen.active video { animation: focus 2.4s ease-out both; }
+    #video-screen { transition: opacity 1.2s ease; }
+    #video-screen.leaving { opacity: 0; pointer-events: none; }
+    #credits-screen.active { animation: appear 1.2s ease both; }
+    @keyframes iris {
+      from { clip-path: circle(0% at 50% 50%); }
+      to { clip-path: circle(75% at 50% 50%); }
+    }
+    @keyframes focus {
+      from { opacity: 0; filter: blur(16px) brightness(1.8); transform: scale(1.12); }
+    }
+    .spark {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 5;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fde68a;
+      box-shadow: 0 0 12px 3px #f59e0b;
+      pointer-events: none;
+      animation: fly 1.6s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+    }
+    @keyframes fly {
+      to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <section id="start-screen" class="screen active">
+    <button type="button" id="play">Встретить Новый год ✨</button>
+  </section>
+
+  <section id="video-screen" class="screen">
+    <video id="video" src="newyear.mp4" playsinline preload="auto"></video>
+    <button type="button" id="skip">Пропустить</button>
+  </section>
+
+  <section id="credits-screen" class="screen">
+    <!-- ТИТРЫ: меняй этот текст как угодно -->
+    <div id="credits">
+      <h2>В главной роли</h2>
+      <p>Вредина</p>
+      <h2>Автор квеста и загадок</h2>
+      <p>Тот, кто очень тебя ценит</p>
+      <h2>Декорации</h2>
+      <p>Снег, гирлянды и одно большое сердце</p>
+      <h2>Особая благодарность</h2>
+      <p>Тебе, за то что ты есть ❤️</p>
+    </div>
+  </section>
+
+  <section id="end-screen" class="screen">
+    <p id="ending">Неважно, какой сейчас год,<br>ведь мы с тобой вместе навсегда ❤️</p>
+  </section>
+
+  <script src="snow.js"></script>
+  <script>
+    const query = location.search;
+    if (!new URLSearchParams(query).has("preview") &&
+        sessionStorage.getItem("step8_passed") !== "true") {
+      window.location.href = "index.html";
+    }
+
+    const video = document.getElementById("video");
+    const credits = document.getElementById("credits");
+
+    function show(id) {
+      document.querySelectorAll(".screen").forEach((el) => {
+        el.classList.toggle("active", el.id === id);
+      });
+    }
+
+    let creditsStarted = false;
+    function startCredits() {
+      if (creditsStarted) return;
+      creditsStarted = true;
+      const videoScreen = document.getElementById("video-screen");
+      const wasPlaying = videoScreen.classList.contains("active");
+      videoScreen.classList.add("leaving");
+      // Ролик гаснет, затем появляются титры
+      setTimeout(() => {
+        video.pause();
+        show("credits-screen");
+        credits.classList.add("roll");
+      }, wasPlaying ? 1200 : 0);
+    }
+
+    // Вспышка золотых искр из центра экрана
+    function sparkle() {
+      for (let i = 0; i < 60; i++) {
+        const spark = document.createElement("span");
+        const angle = Math.random() * Math.PI * 2;
+        const dist = (0.2 + Math.random() * 0.5) * Math.max(innerWidth, innerHeight);
+        spark.className = "spark";
+        spark.style.setProperty("--x", `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty("--y", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 1700);
+      }
+    }
+
+    // Звук нарастает постепенно (на iPhone громкость задаёт только сам телефон)
+    function fadeInSound() {
+      video.volume = 0;
+      const timer = setInterval(() => {
+        video.volume = Math.min(1, video.volume + 0.05);
+        if (video.volume >= 1) clearInterval(timer);
+      }, 100);
+    }
+
+    // Видео запускается по нажатию, иначе браузер может заблокировать звук
+    let started = false;
+    document.getElementById("play").addEventListener("click", () => {
+      if (started) return;
+      started = true;
+      document.getElementById("start-screen").classList.add("leaving");
+      sparkle();
+      fadeInSound();
+      show("video-screen");
+      document.getElementById("start-screen").classList.add("active");
+      // Если ролика ещё нет или он не открылся, сразу идут титры
+      video.play().catch(startCredits);
+      setTimeout(() => document.getElementById("start-screen").classList.remove("active"), 600);
+    });
+    video.addEventListener("ended", startCredits);
+    video.addEventListener("error", () => {
+      if (document.getElementById("video-screen").classList.contains("active")) startCredits();
+    });
+    document.getElementById("skip").addEventListener("click", startCredits);
+
+    credits.addEventListener("animationend", () => show("end-screen"));
+  </script>
+</body>
+</html>

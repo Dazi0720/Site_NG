@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний квест — Этап 3</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="quest-container">
+    <div class="badge">Этап 3</div>
+    <h1>Третья загадка</h1>
+
+    <section class="riddle-card">
+      <h2>Загадка №3</h2>
+      <p id="riddle-text" class="riddle-text">
+        там есть кровать но поспать на ней не выйдет
+      </p>
+
+      <form id="password-form" autocomplete="off">
+        <input
+          type="text"
+          id="password-input"
+          placeholder="Введи ответ-пароль..."
+          required
+        />
+        <button type="submit">Открыть следующую страницу</button>
+      </form>
+
+      <p id="error-msg" class="error-msg" aria-live="polite"></p>
+
+      <div class="hint-puzzle" data-step="3">
+        <button type="button" class="hint-toggle-btn">Открыть головоломку для подсказки</button>
+        <div class="hint-puzzle-panel hidden">
+          <p class="hint-puzzle-question"></p>
+          <div class="hint-puzzle-controls">
+            <input
+              type="text"
+              class="hint-puzzle-input"
+              placeholder="Ответ на головоломку..."
+              autocomplete="off"
+            />
+            <button type="button" class="hint-check-btn">Проверить</button>
+          </div>
+          <p class="hint-puzzle-error" aria-live="polite"></p>
+        </div>
+        <div class="hint-revealed hidden">
+          <strong>Подсказка:</strong> <span class="hint-revealed-text"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="snow.js"></script>
+  <script src="hints.js"></script>
+  <script src="step3.js"></script>
+</body>
+</html>
